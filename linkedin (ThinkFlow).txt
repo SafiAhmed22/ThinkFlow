@@ -1,0 +1,22 @@
+✨ Thrilled to introduce my latest project: ThinkFlow 🚀
+
+ThinkFlow is an AI-powered knowledge transformation platform that takes raw text and turns it into ready-to-use, impactful outputs. From a single source of information, ThinkFlow can generate:
+
+🔹 Podcast scripts – engaging, dialogue-driven conversations
+🔹 Research reports – structured, professional insights
+🔹 Mind maps – visual breakdowns of ideas and concepts
+🔹 Debates – two-sided discussions to explore arguments
+🔹 Summaries & case studies – concise insights and real-world applications
+🔹 Mock interviews – interactive practice sessions with feedback
+🔹 PowerPoint presentations – clean, well-designed AI-generated slides
+
+The mission behind ThinkFlow is simple:
+👉 Transform information into the format you need — whether for learning, teaching, presenting, or decision-making.
+
+At its core, ThinkFlow explores the future of agentic AI: modular, specialized agents working together to reshape knowledge across multiple mediums. It’s the convergence of LLMs, automation, and creativity into one toolkit for students, professionals, and creators alike.
+
+⚙️ Tech Stack: Built with Gemini AI, Flask (backend), HTML/CSS/JavaScript (frontend), and Python libraries (python-pptx, reportlab, etc.) for automation and knowledge generation.
+
+This is just the beginning — and I’m excited to keep pushing it forward.
+
+#AI #AgenticAI #ThinkFlow #ArtificialIntelligence #Automation #Innovation #FutureOfWork #Productivity #Learning #TechStack

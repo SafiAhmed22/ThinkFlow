@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Think Flow - AI Assistant</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 1rem 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: #e2e8f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        /* Question Section */
+        .question-section {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        .link-btn {
+            background: transparent;
+            border: none;
+            color: #3b82f6;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .question-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            background: #f8fafc;
+            transition: all 0.2s ease;
+        }
+
+        .question-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .question-input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* Agents Section */
+        .agents-section {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .agent-btn {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1rem;
+            font-size: 14px;
+            font-weight: 500;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .agent-btn:hover {
+            border-color: #3b82f6;
+            background: #f1f5f9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        }
+
+        .agent-btn:active {
+            transform: translateY(0);
+        }
+
+        .agent-btn.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+        }
+
+        .agent-icon {
+            font-size: 18px;
+        }
+
+        /* Output Section */
+        .output-section {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            min-height: 400px;
+            position: relative;
+        }
+
+        .output-content {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #374151;
+            white-space: pre-wrap;
+        }
+
+        .placeholder {
+            color: #94a3b8;
+            text-align: center;
+            margin-top: 6rem;
+            font-size: 16px;
+        }
+
+        .placeholder-icon {
+            font-size: 48px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        .loading-spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Special Components */
+        .mindmap-visual {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .mindmap-box {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #f0f9ff, #e0e7ff);
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+        }
+
+        .mindmap-icon {
+            font-size: 48px;
+            margin-bottom: 1rem;
+            color: #3b82f6;
+        }
+
+        .interview-container {
+            display: none;
+        }
+
+        .interview-qa {
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .question {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Download Button */
+        .download-section {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(5, 150, 105, 0.25);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .header-content {
+                padding: 0 1rem;
+            }
+
+            .question-section,
+            .agents-section,
+            .output-section {
+                padding: 1.5rem;
+            }
+
+            .agents-grid {
+                grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            }
+
+            .logo-text {
+                font-size: 20px;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Success states */
+        .success-state {
+            color: #059669;
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+        }
+
+        /* Mindmap styling */
+        .mindmap-structure {
+            text-align: left;
+            padding: 1rem;
+        }
+
+        .mindmap-item {
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .mindmap-item.level-0 {
+            background: #dbeafe;
+            border-color: #3b82f6;
+            font-weight: 600;
+        }
+
+        .mindmap-item.level-1 {
+            background: #f0f9ff;
+            border-color: #0ea5e9;
+            margin-left: 1rem;
+        }
+
+        .mindmap-item.level-2 {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            margin-left: 2rem;
+        }
+
+        .mindmap-item ul {
+            margin: 0.5rem 0 0 0;
+            padding-left: 1rem;
+        }
+
+        .mindmap-item li {
+            margin: 0.25rem 0;
+            color: #475569;
+        }
+
+        .error-message {
+            color: #dc2626;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">TF</div>
+                    <span class="logo-text">Think Flow</span>
+                </div>
+                <div class="header-actions">
+                    <div class="user-avatar">U</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Question Section -->
+            <section class="question-section">
+                <h2 class="section-title">
+                    <span>💭</span>
+                    Ask Your Question
+                </h2>
+                <textarea 
+                    id="questionInput"
+                    class="question-input" 
+                    placeholder="What would you like to explore today? Ask anything and let our AI agents help you think through it..."
+                    rows="4"
+                ></textarea>
+                <div class="question-actions">
+                    <input type="file" id="docUpload" accept=".pdf,.docx,.pptx" style="display:none" />
+                    <button class="link-btn" id="attachBtn">📎 Attach document (PDF/DOCX/PPTX)</button>
+                    <span id="attachedFileName" style="color:#64748b"></span>
+                </div>
+            </section>
+
+            <!-- Agents Section -->
+            <section class="agents-section">
+                <h2 class="section-title">
+                    <span>🤖</span>
+                    AI Agents
+                </h2>
+                <div class="agents-grid">
+                    <button class="agent-btn" data-agent="summary">
+                        <span class="agent-icon">📄</span>
+                        Summary
+                    </button>
+                    <button class="agent-btn" data-agent="podcast">
+                        <span class="agent-icon">🎙️</span>
+                        Podcast
+                    </button>
+                    <button class="agent-btn" data-agent="research">
+                        <span class="agent-icon">🔬</span>
+                        Research
+                    </button>
+                    <button class="agent-btn" data-agent="casestudy">
+                        <span class="agent-icon">📊</span>
+                        Case Study
+                    </button>
+                    <button class="agent-btn" data-agent="debate">
+                        <span class="agent-icon">⚖️</span>
+                        Debate
+                    </button>
+                    <button class="agent-btn" data-agent="report">
+                        <span class="agent-icon">📋</span>
+                        Report
+                    </button>
+                    <button class="agent-btn" data-agent="funfact">
+                        <span class="agent-icon">✨</span>
+                        Fun Facts
+                    </button>
+                    <button class="agent-btn" data-agent="mindmap">
+                        <span class="agent-icon">🧠</span>
+                        Mindmap
+                    </button>
+                    <button class="agent-btn" data-agent="interview">
+                        <span class="agent-icon">💼</span>
+                        Interview
+                    </button>
+                    <button class="agent-btn" data-agent="quiz">
+                        <span class="agent-icon">🧪</span>
+                        Quiz
+                    </button>
+                    <button class="agent-btn" data-agent="ppt">
+                        <span class="agent-icon">📊</span>
+                        Presentation
+                    </button>
+                </div>
+            </section>
+
+            <!-- Output Section -->
+            <section class="output-section">
+                <h2 class="section-title">
+                    <span>📤</span>
+                    Output
+                </h2>
+
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">Processing your request...</div>
+                </div>
+
+                <div class="output-content">
+                    <div class="placeholder">
+                        <div class="placeholder-icon">🎯</div>
+                        Select an AI agent above to get started with your analysis
+                    </div>
+                </div>
+
+                <div class="mindmap-visual">
+                    <div id="mindmap-container">
+                        <div class="mindmap-box">
+                            <div class="mindmap-icon">🧠</div>
+                            <h3>Interactive Mindmap</h3>
+                            <p>Visual representation of your concepts and ideas</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="interview-container">
+                    <div id="interview-questions">
+                        <!-- Questions will be dynamically loaded here -->
+                    </div>
+                    <div id="interview-submit" style="text-align: center; margin-top: 2rem; display: none;">
+                        <button class="download-btn" onclick="submitInterviewOrQuiz()">
+                            <span>📝</span>
+                            Submit Answers
+                        </button>
+                    </div>
+                    <div id="interview-feedback" style="display: none;">
+                        <!-- Feedback will be shown here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Floating Chatbot Button -->
+        <button id="chatbotFab" title="Chat" style="position:fixed; right:24px; bottom:24px; width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#3b82f6,#8b5cf6); color:#fff; border:none; box-shadow:0 10px 30px rgba(59,130,246,.35); font-size:22px; cursor:pointer; z-index:1000;">💬</button>
+
+        <!-- Chatbot Modal -->
+        <div id="chatbotModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:1001;">
+            <div style="position:absolute; right:24px; bottom:90px; width:900px; max-width:95vw; height:70vh; background:#fff; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.2); display:flex; overflow:hidden;">
+                <aside style="width:280px; border-right:1px solid #e2e8f0; background:#f8fafc; display:flex; flex-direction:column;">
+                    <div style="padding:16px; border-bottom:1px solid #e2e8f0; font-weight:700; color:#1e293b;">Chats</div>
+                    <div id="chatSessions" style="flex:1; overflow:auto;">
+                        <!-- sessions -->
+                    </div>
+                    <button id="newChatBtn" class="agent-btn" style="margin:12px;">➕ New Chat</button>
+                </aside>
+                <section style="flex:1; display:flex; flex-direction:column;">
+                    <div id="chatHeader" style="padding:16px; border-bottom:1px solid #e2e8f0; color:#1e293b; font-weight:600;">ThinkFlow Chat</div>
+                    <div id="chatMessages" style="flex:1; padding:16px; overflow:auto;">
+                        <!-- messages -->
+                    </div>
+                    <div style="padding:12px; border-top:1px solid #e2e8f0; display:flex; gap:8px;">
+                        <input id="chatInput" type="text" placeholder="Type a message..." style="flex:1; padding:12px; border:1px solid #d1d5db; border-radius:8px;" />
+                        <button id="sendChatBtn" class="agent-btn" style="padding:0 16px;">Send</button>
+                    </div>
+                </section>
+                <section id="authPanel" style="position:absolute; inset:0; display:none; background:#fff;">
+                    <div style="margin:auto; width:360px; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:24px; box-shadow:0 10px 30px rgba(0,0,0,.08);">
+                        <div style="font-weight:700; color:#1e293b; font-size:18px; margin-bottom:12px;">Welcome</div>
+                        <input id="authUsername" placeholder="Username" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; margin-bottom:8px;" />
+                        <input id="authPassword" type="password" placeholder="Password" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; margin-bottom:12px;" />
+                        <div style="display:flex; gap:8px;">
+                            <button id="loginBtn" class="agent-btn" style="flex:1;">Login</button>
+                            <button id="signupBtn" class="agent-btn" style="flex:1;">Signup</button>
+                        </div>
+                        <div id="authError" class="error-message" style="display:none; margin-top:12px;"></div>
+                    </div>
+                </section>
+                <button id="closeChatbot" title="Close" style="position:absolute; right:8px; top:8px; background:#fff; border:1px solid #e2e8f0; width:36px; height:36px; border-radius:8px; cursor:pointer;">✖</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const agentButtons = document.querySelectorAll('.agent-btn');
+        const outputContent = document.querySelector('.output-content');
+        const loading = document.querySelector('.loading');
+        const mindmapVisual = document.querySelector('.mindmap-visual');
+        const interviewContainer = document.querySelector('.interview-container');
+        const questionInput = document.getElementById('questionInput');
+        const attachBtn = document.getElementById('attachBtn');
+        const docUpload = document.getElementById('docUpload');
+        const attachedFileName = document.getElementById('attachedFileName');
+        let uploadedFilePath = null;
+
+        // Chatbot elements
+        const chatbotFab = document.getElementById('chatbotFab');
+        const chatbotModal = document.getElementById('chatbotModal');
+        const closeChatbot = document.getElementById('closeChatbot');
+        const authPanel = document.getElementById('authPanel');
+        const loginBtn = document.getElementById('loginBtn');
+        const signupBtn = document.getElementById('signupBtn');
+        const authUsername = document.getElementById('authUsername');
+        const authPassword = document.getElementById('authPassword');
+        const authError = document.getElementById('authError');
+        const chatSessions = document.getElementById('chatSessions');
+        const newChatBtn = document.getElementById('newChatBtn');
+        const chatHeader = document.getElementById('chatHeader');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendChatBtn = document.getElementById('sendChatBtn');
+        let authToken = null;
+        let activeSessionId = null;
+
+        agentButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const agent = this.dataset.agent;
+                const query = questionInput.value.trim();
+                
+                if (!query) {
+                    alert('Please enter a question first!');
+                    return;
+                }
+                
+                // Remove active class from all buttons
+                agentButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Hide all displays
+                hideAllDisplays();
+                
+                // Show loading
+                showLoading();
+                
+                // Make API call
+                processAgent(agent, query);
+            });
+        });
+
+        attachBtn.addEventListener('click', () => docUpload.click());
+        docUpload.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            attachedFileName.textContent = `Attached: ${file.name}`;
+            const form = new FormData();
+            form.append('file', file);
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', body: form });
+                const data = await res.json();
+                if (data.success) {
+                    uploadedFilePath = data.file_path;
+                } else {
+                    uploadedFilePath = null;
+                    alert(data.error || 'Upload failed');
+                }
+            } catch (err) {
+                uploadedFilePath = null;
+                alert('Upload failed');
+            }
+        });
+
+        function hideAllDisplays() {
+            outputContent.style.display = 'none';
+            mindmapVisual.style.display = 'none';  
+            interviewContainer.style.display = 'none';
+        }
+
+        function showLoading() {
+            loading.style.display = 'block';
+        }
+
+        function hideLoading() {
+            loading.style.display = 'none';
+        }
+
+        function showTextResponse(response) {
+            // Format the response with better styling
+            let formattedResponse = response
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // Bold text
+                .replace(/\*(.*?)\*/g, '<em>$1</em>') // Italic text
+                .replace(/^# (.*$)/gm, '<h2 style="color: #1e293b; margin: 1.5rem 0 1rem 0; padding-bottom: 0.5rem; border-bottom: 2px solid #3b82f6;">$1</h2>') // H2 headings
+                .replace(/^## (.*$)/gm, '<h3 style="color: #374151; margin: 1.25rem 0 0.75rem 0; padding-bottom: 0.25rem; border-bottom: 1px solid #e2e8f0;">$1</h3>') // H3 headings
+                .replace(/^### (.*$)/gm, '<h4 style="color: #4b5563; margin: 1rem 0 0.5rem 0;">$1</h4>') // H4 headings
+                .replace(/^\d+\.\s+(.*$)/gm, '<div style="margin: 0.5rem 0; padding-left: 1rem; border-left: 3px solid #3b82f6; background: #f8fafc; padding: 0.5rem;">$1</div>') // Numbered lists
+                .replace(/^-\s+(.*$)/gm, '<div style="margin: 0.25rem 0; padding-left: 1rem;">• $1</div>') // Bullet points
+                .replace(/\n\n/g, '<br><br>') // Double line breaks
+                .replace(/\n/g, '<br>') // Single line breaks
+                .replace(/(https?:\/\/[^\s<>"{}|\\^`[\]]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color: #3b82f6; text-decoration: underline; word-break: break-all;">$1</a>'); // Make URLs clickable
+            
+            outputContent.innerHTML = formattedResponse;
+            outputContent.style.display = 'block';
+            outputContent.classList.add('fade-in');
+        }
+
+        function showError(message) {
+            outputContent.innerHTML = `<div class="error-message">Error: ${message}</div>`;
+            outputContent.style.display = 'block';
+            outputContent.classList.add('fade-in');
+        }
+
+        function showMindmap() {
+            mindmapVisual.style.display = 'block';
+            mindmapVisual.classList.add('fade-in');
+        }
+
+        function showInterview() {
+            interviewContainer.style.display = 'block';
+            interviewContainer.classList.add('fade-in');
+        }
+
+        function displayMindmap(mindmapData) {
+            const container = document.getElementById('mindmap-container');
+            try {
+                const data = JSON.parse(mindmapData);
+                
+                // Create Plotly visualization
+                const labels = [];
+                const parents = [];
+                const ids = [];
+                let idCounter = 0;
+                
+                function addNodes(obj, parent = null, parentId = null) {
+                    for (const [key, value] of Object.entries(obj)) {
+                        const currentId = `node_${idCounter++}`;
+                        labels.push(key);
+                        parents.push(parentId || "");
+                        ids.push(currentId);
+                        
+                        if (Array.isArray(value)) {
+                            value.forEach(item => {
+                                const itemId = `node_${idCounter++}`;
+                                labels.push(item);
+                                parents.push(currentId);
+                                ids.push(itemId);
+                            });
+                        } else if (typeof value === 'object') {
+                            addNodes(value, key, currentId);
+                        }
+                    }
+                }
+                
+                addNodes(data);
+                
+                // Create Plotly sunburst chart
+                const plotData = [{
+                    type: "sunburst",
+                    labels: labels,
+                    parents: parents,
+                    ids: ids,
+                    branchvalues: "total",
+                    maxdepth: -1,
+                    hovertemplate: '<b>%{label}</b><br>Value: %{value}<extra></extra>',
+                    marker: {
+                        colorscale: "Viridis",
+                        line: { width: 2, color: "white" }
+                    }
+                }];
+                
+                const layout = {
+                    title: {
+                        text: "AI-Generated Mindmap",
+                        font: { size: 16, color: "#1e293b" }
+                    },
+                    margin: { t: 50, l: 0, r: 0, b: 0 },
+                    font: { size: 12 },
+                    paper_bgcolor: "rgba(0,0,0,0)",
+                    plot_bgcolor: "rgba(0,0,0,0)"
+                };
+                
+                const config = {
+                    responsive: true,
+                    displayModeBar: false
+                };
+                
+                // Create a div for Plotly
+                container.innerHTML = '<div id="mindmap-plot" style="width: 100%; height: 500px;"></div>';
+                
+                // Render the plot
+                Plotly.newPlot('mindmap-plot', plotData, layout, config);
+                
+            } catch (e) {
+                console.error('Error creating mindmap:', e);
+                container.innerHTML = '<div class="mindmap-box"><div class="mindmap-icon">🧠</div><h3>Mindmap Data</h3><pre>' + mindmapData + '</pre></div>';
+            }
+        }
+
+        function displayInterviewQuestions(questions) {
+            const container = document.getElementById('interview-questions');
+            const submitBtn = document.getElementById('interview-submit');
+            const feedbackDiv = document.getElementById('interview-feedback');
+            
+            // Clear previous content
+            container.innerHTML = '';
+            feedbackDiv.style.display = 'none';
+            submitBtn.style.display = 'block';
+            
+            // Display questions
+            questions.forEach((question, index) => {
+                if (question.trim()) {
+                    const qaDiv = document.createElement('div');
+                    qaDiv.className = 'interview-qa';
+                    const qId = `q_${index}`;
+                    qaDiv.innerHTML = `
+                        <div class="question">${question}</div>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <input type="text" class="answer-input" placeholder="Your answer..." data-question="${index}">
+                            <button class="agent-btn" data-mic="${qId}" title="Voice input">🎙️</button>
+                        </div>
+                    `;
+                    container.appendChild(qaDiv);
+                }
+            });
+
+            // Attach simple browser speech recognition if available
+            container.querySelectorAll('button[data-mic]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    if (!rec) {
+                        alert('Speech recognition is not supported in this browser.');
+                        return;
+                    }
+                    const input = btn.parentElement.querySelector('.answer-input');
+                    const r = new rec();
+                    r.lang = 'en-US';
+                    r.interimResults = false;
+                    r.maxAlternatives = 1;
+                    r.onresult = (ev) => {
+                        const text = ev.results[0][0].transcript;
+                        input.value = text;
+                    };
+                    r.onerror = () => alert('Speech recognition error');
+                    r.start();
+                });
+            });
+        }
+
+        function submitInterviewOrQuiz() {
+            const questionInputs = document.querySelectorAll('.answer-input');
+            const qna = [];
+            
+            questionInputs.forEach((input, index) => {
+                if (input.value.trim()) {
+                    const questionText = input.closest('.interview-qa').querySelector('.question').textContent;
+                    qna.push(`Q${index + 1}: ${questionText}\nA${index + 1}: ${input.value.trim()}`);
+                }
+            });
+            
+            if (qna.length === 0) {
+                alert('Please answer at least one question!');
+                return;
+            }
+            
+            // Get the original query for evaluation
+            const query = questionInput.value.trim();
+            const qnaText = qna.join('\n\n');
+            
+            // Show loading
+            const feedbackDiv = document.getElementById('interview-feedback');
+            feedbackDiv.innerHTML = '<div class="loading"><div class="loading-spinner"></div><div class="loading-text">Evaluating your answers...</div></div>';
+            feedbackDiv.style.display = 'block';
+            
+            // Submit for evaluation
+            const endpoint = window._currentAgentType === 'quiz' ? '/api/evaluate_quiz' : '/api/evaluate_interview';
+            fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    text: query,
+                    qna: qnaText
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    feedbackDiv.innerHTML = `<div class="error-message">Error: ${data.error}</div>`;
+                } else {
+                    feedbackDiv.innerHTML = `<div class="output-content">${data.evaluation}</div>`;
+                }
+            })
+            .catch(error => {
+                feedbackDiv.innerHTML = `<div class="error-message">Error: ${error.message}</div>`;
+            });
+        }
+
+        function showPPTDownload() {
+            outputContent.innerHTML = `
+                <div class="download-section">
+                    <h3 style="margin-bottom: 1rem; color: #1e293b;">📊 Presentation Ready!</h3>
+                    <p style="margin-bottom: 2rem; color: #64748b;">Your PowerPoint presentation has been generated and is ready for download.</p>
+                    <button class="download-btn" onclick="downloadPPT()">
+                        <span>📥</span>
+                        Download Presentation
+                    </button>
+                </div>
+            `;
+            outputContent.style.display = 'block';
+            outputContent.classList.add('fade-in');
+        }
+
+        function downloadPPT() {
+            if (!window.currentSlides) {
+                alert('No presentation data available. Please generate a presentation first.');
+                return;
+            }
+            
+            const btn = event.target;
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<span>⏳</span>Generating PPT...';
+            btn.disabled = true;
+            
+            fetch('/api/download_ppt', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    slides: window.currentSlides
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.blob();
+                } else {
+                    throw new Error('Failed to generate presentation');
+                }
+            })
+            .then(blob => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'ThinkFlow-Presentation.pptx';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                // Success feedback
+                btn.innerHTML = '<span>✅</span>Downloaded Successfully!';
+                btn.classList.add('success-state');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.classList.remove('success-state');
+                    btn.disabled = false;
+                }, 3000);
+            })
+            .catch(error => {
+                btn.innerHTML = '<span>❌</span>Download Failed';
+                alert('Error: ' + error.message);
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.disabled = false;
+                }, 3000);
+            });
+        }
+
+        async function processAgent(agentType, query) {
+            window._currentAgentType = agentType;
+            try {
+                const response = await fetch('/api/process', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        query: query,
+                        agent_type: agentType,
+                        file_path: uploadedFilePath
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+
+                hideLoading();
+
+                if (agentType === 'mindmap') {
+                    showMindmap();
+                    displayMindmap(data.agent_output);
+                } else if (agentType === 'interview') {
+                    showInterview();
+                    // Parse questions from the response - limit to 5 questions
+                    const questions = data.agent_output.split('\n')
+                        .filter(q => q.trim() && q.includes('Q') && q.trim().length > 10)
+                        .slice(0, 5); // Limit to 5 questions
+                    displayInterviewQuestions(questions);
+                } else if (agentType === 'ppt') {
+                    showPPTDownload();
+                    // Store the slides data for download
+                    if (data.slides) {
+                        window.currentSlides = data.slides;
+                    }
+                } else if (agentType === 'quiz') {
+                    showInterview();
+                    const questions = data.agent_output.split('\n')
+                        .filter(q => q.trim())
+                        .slice(0, 5);
+                    displayInterviewQuestions(questions);
+                } else {
+                    showTextResponse(data.agent_output);
+                }
+            } catch (error) {
+                hideLoading();
+                showError('Failed to process request. Please try again.');
+                console.error('Error:', error);
+            }
+        }
+
+        // Enhanced question input interactions
+        questionInput.addEventListener('focus', function() {
+            this.style.transform = 'translateY(-2px)';
+            this.style.boxShadow = '0 4px 12px rgba(59, 130, 246, 0.15)';
+        });
+
+        questionInput.addEventListener('blur', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        });
+
+        // Chatbot modal logic
+        function ensureAuth() {
+            if (!authToken) {
+                authPanel.style.display = 'block';
+                return false;
+            }
+            authPanel.style.display = 'none';
+            return true;
+        }
+
+        async function loadSessions() {
+            const res = await fetch('/api/chat/sessions', { headers: { 'Authorization': `Bearer ${authToken}` } });
+            const data = await res.json();
+            if (data.error) return;
+            chatSessions.innerHTML = '';
+            data.sessions.forEach(s => {
+                const btn = document.createElement('button');
+                btn.className = 'agent-btn';
+                btn.style.margin = '8px 12px';
+                btn.textContent = s.name || 'Untitled';
+                btn.onclick = () => openSession(s.session_id, s.name);
+                chatSessions.appendChild(btn);
+            });
+        }
+
+        async function openSession(sessionId, name) {
+            activeSessionId = sessionId;
+            chatHeader.textContent = name || 'ThinkFlow Chat';
+            chatMessages.innerHTML = '';
+            const res = await fetch(`/api/chat/history?session_id=${encodeURIComponent(sessionId)}`, { headers: { 'Authorization': `Bearer ${authToken}` } });
+            const data = await res.json();
+            if (data.error) return;
+            data.messages.forEach(m => addMessage(m.role === 'assistant' ? 'assistant' : 'user', m.message));
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addMessage(role, text) {
+            const div = document.createElement('div');
+            div.style.margin = '8px 0';
+            div.style.display = 'flex';
+            div.style.justifyContent = role === 'user' ? 'flex-end' : 'flex-start';
+            const bubble = document.createElement('div');
+            bubble.style.maxWidth = '70%';
+            bubble.style.padding = '10px 12px';
+            bubble.style.borderRadius = '12px';
+            bubble.style.whiteSpace = 'pre-wrap';
+            bubble.style.background = role === 'user' ? '#3b82f6' : '#f1f5f9';
+            bubble.style.color = role === 'user' ? '#fff' : '#0f172a';
+            bubble.textContent = text;
+            div.appendChild(bubble);
+            chatMessages.appendChild(div);
+        }
+
+        chatbotFab.onclick = () => {
+            chatbotModal.style.display = 'block';
+            if (!ensureAuth()) return;
+            loadSessions();
+        };
+        closeChatbot.onclick = () => chatbotModal.style.display = 'none';
+
+        loginBtn.onclick = async () => {
+            const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: authUsername.value, password: authPassword.value }) });
+            const data = await res.json();
+            if (data.error) { authError.textContent = data.error; authError.style.display = 'block'; return; }
+            authToken = data.token; authPanel.style.display = 'none'; authError.style.display = 'none'; loadSessions();
+        };
+        signupBtn.onclick = async () => {
+            const res = await fetch('/api/auth/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: authUsername.value, password: authPassword.value }) });
+            const data = await res.json();
+            if (data.error) { authError.textContent = data.error; authError.style.display = 'block'; return; }
+            // auto-login
+            loginBtn.onclick();
+        };
+        newChatBtn.onclick = async () => {
+            if (!ensureAuth()) return;
+            const res = await fetch('/api/chat/start', { method: 'POST', headers: { 'Authorization': `Bearer ${authToken}` } });
+            const data = await res.json();
+            if (data.session_id) {
+                loadSessions();
+                openSession(data.session_id, data.name);
+            }
+        };
+        sendChatBtn.onclick = async () => {
+            if (!ensureAuth()) return;
+            if (!activeSessionId) { alert('Start or select a chat.'); return; }
+            const msg = chatInput.value.trim();
+            if (!msg) return;
+            chatInput.value = '';
+            addMessage('user', msg);
+            const res = await fetch('/api/chat/send', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` }, body: JSON.stringify({ session_id: activeSessionId, message: msg }) });
+            const data = await res.json();
+            if (data.reply) addMessage('assistant', data.reply);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        };
+    </script>
+</body>
+</html>

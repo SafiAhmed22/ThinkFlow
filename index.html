@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Think Flow - AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 1rem 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: #e2e8f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        /* Question Section */
+        .question-section {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .question-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            background: #f8fafc;
+            transition: all 0.2s ease;
+        }
+
+        .question-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .question-input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* Agents Section */
+        .agents-section {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .agent-btn {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1rem;
+            font-size: 14px;
+            font-weight: 500;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .agent-btn:hover {
+            border-color: #3b82f6;
+            background: #f1f5f9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        }
+
+        .agent-btn:active {
+            transform: translateY(0);
+        }
+
+        .agent-btn.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+        }
+
+        .agent-icon {
+            font-size: 18px;
+        }
+
+        /* Output Section */
+        .output-section {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            min-height: 400px;
+            position: relative;
+        }
+
+        .output-content {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #374151;
+            white-space: pre-wrap;
+        }
+
+        .placeholder {
+            color: #94a3b8;
+            text-align: center;
+            margin-top: 6rem;
+            font-size: 16px;
+        }
+
+        .placeholder-icon {
+            font-size: 48px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        .loading-spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Special Components */
+        .mindmap-visual {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .mindmap-box {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #f0f9ff, #e0e7ff);
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+        }
+
+        .mindmap-icon {
+            font-size: 48px;
+            margin-bottom: 1rem;
+            color: #3b82f6;
+        }
+
+        .interview-container {
+            display: none;
+        }
+
+        .interview-qa {
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .question {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Download Button */
+        .download-section {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(5, 150, 105, 0.25);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .header-content {
+                padding: 0 1rem;
+            }
+
+            .question-section,
+            .agents-section,
+            .output-section {
+                padding: 1.5rem;
+            }
+
+            .agents-grid {
+                grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            }
+
+            .logo-text {
+                font-size: 20px;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Success states */
+        .success-state {
+            color: #059669;
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">TF</div>
+                    <span class="logo-text">Think Flow</span>
+                </div>
+                <div class="header-actions">
+                    <div class="user-avatar">U</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Question Section -->
+            <section class="question-section">
+                <h2 class="section-title">
+                    <span>💭</span>
+                    Ask Your Question
+                </h2>
+                <textarea 
+                    class="question-input" 
+                    placeholder="What would you like to explore today? Ask anything and let our AI agents help you think through it..."
+                    rows="4"
+                ></textarea>
+            </section>
+
+            <!-- Agents Section -->
+            <section class="agents-section">
+                <h2 class="section-title">
+                    <span>🤖</span>
+                    AI Agents
+                </h2>
+                <div class="agents-grid">
+                    <button class="agent-btn" data-agent="summary">
+                        <span class="agent-icon">📄</span>
+                        Summary
+                    </button>
+                    <button class="agent-btn" data-agent="podcast">
+                        <span class="agent-icon">🎙️</span>
+                        Podcast
+                    </button>
+                    <button class="agent-btn" data-agent="research">
+                        <span class="agent-icon">🔬</span>
+                        Research
+                    </button>
+                    <button class="agent-btn" data-agent="casestudy">
+                        <span class="agent-icon">📊</span>
+                        Case Study
+                    </button>
+                    <button class="agent-btn" data-agent="debate">
+                        <span class="agent-icon">⚖️</span>
+                        Debate
+                    </button>
+                    <button class="agent-btn" data-agent="report">
+                        <span class="agent-icon">📋</span>
+                        Report
+                    </button>
+                    <button class="agent-btn" data-agent="funfact">
+                        <span class="agent-icon">✨</span>
+                        Fun Facts
+                    </button>
+                    <button class="agent-btn" data-agent="mindmap">
+                        <span class="agent-icon">🧠</span>
+                        Mindmap
+                    </button>
+                    <button class="agent-btn" data-agent="interview">
+                        <span class="agent-icon">💼</span>
+                        Interview
+                    </button>
+                    <button class="agent-btn" data-agent="ppt">
+                        <span class="agent-icon">📊</span>
+                        Presentation
+                    </button>
+                </div>
+            </section>
+
+            <!-- Output Section -->
+            <section class="output-section">
+                <h2 class="section-title">
+                    <span>📤</span>
+                    Output
+                </h2>
+
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">Processing your request...</div>
+                </div>
+
+                <div class="output-content">
+                    <div class="placeholder">
+                        <div class="placeholder-icon">🎯</div>
+                        Select an AI agent above to get started with your analysis
+                    </div>
+                </div>
+
+                <div class="mindmap-visual">
+                    <div class="mindmap-box">
+                        <div class="mindmap-icon">🧠</div>
+                        <h3>Interactive Mindmap</h3>
+                        <p>Visual representation of your concepts and ideas</p>
+                    </div>
+                </div>
+
+                <div class="interview-container">
+                    <div class="interview-qa">
+                        <div class="question">Tell me about yourself and your professional background?</div>
+                        <input type="text" class="answer-input" placeholder="Share your background and experience...">
+                    </div>
+                    <div class="interview-qa">
+                        <div class="question">What are your key strengths and how do they apply to this role?</div>
+                        <input type="text" class="answer-input" placeholder="Describe your main strengths...">
+                    </div>
+                    <div class="interview-qa">
+                        <div class="question">Where do you see yourself in the next 5 years?</div>
+                        <input type="text" class="answer-input" placeholder="Share your career aspirations...">
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const agentButtons = document.querySelectorAll('.agent-btn');
+        const outputContent = document.querySelector('.output-content');
+        const loading = document.querySelector('.loading');
+        const mindmapVisual = document.querySelector('.mindmap-visual');
+        const interviewContainer = document.querySelector('.interview-container');
+        const questionInput = document.querySelector('.question-input');
+
+        const agentResponses = {
+            summary: `📄 COMPREHENSIVE SUMMARY
+
+Key Insights:
+• Main concepts identified and analyzed
+• Critical information extracted and organized  
+• Essential points highlighted for clarity
+• Actionable takeaways provided
+
+This concise summary captures the core essence of your topic, making complex information easily digestible and actionable.`,
+
+            podcast: `🎙️ PODCAST CONTENT READY
+
+Episode Structure:
+• Compelling introduction with hook
+• Main discussion segments
+• Expert commentary and insights  
+• Interactive audience elements
+• Strong conclusion with call-to-action
+
+Your podcast script is optimized for engagement and designed to keep listeners hooked from start to finish.`,
+
+            research: `🔬 RESEARCH ANALYSIS COMPLETE
+
+Research Findings:
+• Comprehensive data collection and analysis
+• Multiple credible sources verified
+• Statistical patterns and trends identified
+• Evidence-based insights generated
+• Methodology and reliability confirmed
+
+Detailed research insights with supporting evidence and actionable recommendations.`,
+
+            casestudy: `📊 CASE STUDY ANALYSIS
+
+Study Framework:
+• Clear problem definition and scope
+• Comprehensive background research
+• Methodology and approach outlined
+• Detailed results and data analysis
+• Key learnings and strategic insights
+• Actionable recommendations provided
+
+Professional case study ready for presentation and implementation.`,
+
+            debate: `⚖️ DEBATE PREPARATION COMPLETE
+
+Argument Structure:
+• Strong opening position established
+• Supporting evidence and data points
+• Counter-argument analysis and responses
+• Logical reasoning framework
+• Persuasive closing strategies
+
+Comprehensive debate preparation with balanced perspectives and strong supporting arguments.`,
+
+            report: `📋 DETAILED REPORT GENERATED
+
+Report Components:
+• Executive summary and overview
+• In-depth analysis and findings
+• Data visualization and charts
+• Strategic recommendations
+• Implementation roadmap
+• Next steps and follow-up actions
+
+Professional report ready for stakeholder review and decision-making.`,
+
+            funfact: `✨ FASCINATING DISCOVERIES
+
+Amazing Facts:
+• Mind-blowing statistics that will surprise you
+• Hidden connections you never knew existed  
+• Historical tidbits that change perspectives
+• Scientific discoveries that inspire wonder
+• Cultural insights that broaden understanding
+
+Fun and engaging facts that make learning memorable and conversation-worthy!`
+        };
+
+        agentButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const agent = this.dataset.agent;
+                
+                // Remove active class from all buttons
+                agentButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Hide all displays
+                hideAllDisplays();
+                
+                // Show loading
+                showLoading();
+                
+                setTimeout(() => {
+                    hideLoading();
+                    
+                    if (agent === 'mindmap') {
+                        showMindmap();
+                    } else if (agent === 'interview') {
+                        showInterview();
+                    } else if (agent === 'ppt') {
+                        showPPTDownload();
+                    } else {
+                        showTextResponse(agentResponses[agent]);
+                    }
+                }, 1200);
+            });
+        });
+
+        function hideAllDisplays() {
+            outputContent.style.display = 'none';
+            mindmapVisual.style.display = 'none';  
+            interviewContainer.style.display = 'none';
+        }
+
+        function showLoading() {
+            loading.style.display = 'block';
+        }
+
+        function hideLoading() {
+            loading.style.display = 'none';
+        }
+
+        function showTextResponse(response) {
+            outputContent.innerHTML = response;
+            outputContent.style.display = 'block';
+            outputContent.classList.add('fade-in');
+        }
+
+        function showMindmap() {
+            mindmapVisual.style.display = 'block';
+            mindmapVisual.classList.add('fade-in');
+        }
+
+        function showInterview() {
+            interviewContainer.style.display = 'block';
+            interviewContainer.classList.add('fade-in');
+        }
+
+        function showPPTDownload() {
+            outputContent.innerHTML = `
+                <div class="download-section">
+                    <h3 style="margin-bottom: 1rem; color: #1e293b;">📊 Presentation Ready!</h3>
+                    <p style="margin-bottom: 2rem; color: #64748b;">Your PowerPoint presentation has been generated and is ready for download.</p>
+                    <button class="download-btn" onclick="downloadPPT()">
+                        <span>📥</span>
+                        Download Presentation
+                    </button>
+                </div>
+            `;
+            outputContent.style.display = 'block';
+            outputContent.classList.add('fade-in');
+        }
+
+        function downloadPPT() {
+            const pptContent = "Think Flow - AI Generated Presentation Content";
+            const blob = new Blob([pptContent], { type: 'application/vnd.ms-powerpoint' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ThinkFlow-Presentation.ppt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            // Success feedback
+            const btn = event.target;
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<span>✅</span>Downloaded Successfully!';
+            btn.classList.add('success-state');
+            
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.classList.remove('success-state');
+            }, 3000);
+        }
+
+        // Enhanced question input interactions
+        questionInput.addEventListener('focus', function() {
+            this.style.transform = 'translateY(-2px)';
+            this.style.boxShadow = '0 4px 12px rgba(59, 130, 246, 0.15)';
+        });
+
+        questionInput.addEventListener('blur', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        });
+    </script>
+</body>
+</html>
