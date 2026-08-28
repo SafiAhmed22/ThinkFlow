@@ -5,7 +5,7 @@ from google import genai
 from google.colab import userdata
 
 # Gemini API
-API_KEY = "AIzaSyC2aLI0vUuQrbI2O9H6TXh7NytksXske0o"
+API_KEY = ""
 client = genai.Client(api_key=API_KEY)
 
 DB_PATH = "thinkflow.db"
