@@ -38,7 +38,7 @@ def check_api_key():
     try:
         with open('agents_web.py', 'r') as f:
             content = f.read()
-            if 'YOUR_API_KEY_HERE' in content or 'AIzaSyCjtlG93s8KM_o9LNZpUOfIVZm2FWb9YLE' in content:
+            if 'YOUR_API_KEY_HERE' in content or '' in content:
                 print("⚠️  Warning: Please update your Google AI API key in agents_web.py")
                 print("   Get your API key from: https://makersuite.google.com/app/apikey")
                 return False
